@@ -42,3 +42,9 @@ Tests use reference examples for every calculator, exercise invalid conditions, 
 ## License
 
 MIT.
+
+## Live Render Demo
+
+A responsive, synthetic/demo report is available at [https://motor-toolbox.onrender.com](https://motor-toolbox.onrender.com). The hosted view is read-only and preserves the repository's documented local-first boundaries.
+
+<!-- render-live-url:https://motor-toolbox.onrender.com -->
