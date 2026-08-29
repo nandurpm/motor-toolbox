@@ -1,3 +1,10 @@
+/*
+ * ============================================================
+ * FILE: calculators.mjs
+ * PURPOSE: Defines Motor Toolbox's calculator catalog, input validation, formulas, and formatted results.
+ * ============================================================
+ */
+
 const number=(value,label,{min=-Infinity,max=Infinity,integer=false,even=false}={})=>{const n=Number(value);if(!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isInteger(n))||(even&&n%2!==0))throw new Error(`${label} must be ${even?"a positive even integer":`between ${min} and ${max}`}.`);return n};
 const fields={frequency:{label:"Supply frequency",unit:"Hz",min:.001,max:100000,step:.1},poles:{label:"Number of poles",unit:"poles",min:2,max:1000,step:2,integer:true,even:true},synchronousSpeed:{label:"Synchronous speed",unit:"rpm",min:.001,max:1e7,step:1},rotorSpeed:{label:"Rotor speed",unit:"rpm",min:0,max:1e7,step:1},slip:{label:"Slip",unit:"%",min:0,max:100,step:.1},torque:{label:"Torque",unit:"N·m",min:0,max:1e9,step:.1},powerKw:{label:"Mechanical power",unit:"kW",min:0,max:1e9,step:.1},inputPower:{label:"Input power",unit:"kW",min:.000001,max:1e9,step:.1},outputPower:{label:"Output power",unit:"kW",min:0,max:1e9,step:.1},lineVoltage:{label:"Line-to-line voltage",unit:"V",min:.001,max:1e9,step:1},lineCurrent:{label:"Line current",unit:"A",min:0,max:1e9,step:.1},powerFactor:{label:"Power factor",unit:"",min:0,max:1,step:.01}};
 const input=(key)=>({key,...fields[key]});const fixed=(n)=>Number(n.toPrecision(10));
