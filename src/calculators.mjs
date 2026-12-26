@@ -1,4 +1,4 @@
-const number=(value,label,{min=-Infinity,max=Infinity,integer=false,even=false}={})=>{const n=Number(value);if(!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isInteger(n))||(even&&n%2!==0))throw new Error(`${label} must be ${even?"a positive even integer":`between ${min} and ${max}`}.`);return n};
+const number=(value,label,{min=-Infinity,max=Infinity,integer=false,even=false}={})=>{const n=(typeof value==="number"||(typeof value==="string"&&value.trim()!==""))?Number(value):NaN;if(!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isInteger(n))||(even&&n%2!==0))throw new Error(`${label} must be ${even?"a positive even integer":`between ${min} and ${max}`}.`);return n};
 const fields={frequency:{label:"Supply frequency",unit:"Hz",min:.001,max:100000,step:.1},poles:{label:"Number of poles",unit:"poles",min:2,max:1000,step:2,integer:true,even:true},synchronousSpeed:{label:"Synchronous speed",unit:"rpm",min:.001,max:1e7,step:1},rotorSpeed:{label:"Rotor speed",unit:"rpm",min:0,max:1e7,step:1},slip:{label:"Slip",unit:"%",min:0,max:100,step:.1},torque:{label:"Torque",unit:"N·m",min:0,max:1e9,step:.1},powerKw:{label:"Mechanical power",unit:"kW",min:0,max:1e9,step:.1},inputPower:{label:"Input power",unit:"kW",min:.000001,max:1e9,step:.1},outputPower:{label:"Output power",unit:"kW",min:0,max:1e9,step:.1},lineVoltage:{label:"Line-to-line voltage",unit:"V",min:.001,max:1e9,step:1},lineCurrent:{label:"Line current",unit:"A",min:0,max:1e9,step:.1},powerFactor:{label:"Power factor",unit:"",min:0,max:1,step:.01}};
 const input=(key)=>({key,...fields[key]});const fixed=(n)=>Number(n.toPrecision(10));
 export const CALCULATORS={
@@ -13,4 +13,13 @@ export const CALCULATORS={
  threePhasePower:{title:"Basic three-phase power",short:"P₃φ",inputs:[input("lineVoltage"),input("lineCurrent"),input("powerFactor")],formula:"P = √3 Vₗ Iₗ PF",assumptions:"Balanced three-phase real-power estimate using line-to-line voltage and line current. Harmonics, imbalance, and measurement error are excluded.",example:{lineVoltage:400,lineCurrent:10,powerFactor:.8},compute:({lineVoltage,lineCurrent,powerFactor})=>{const v=number(lineVoltage,"Line-to-line voltage",fields.lineVoltage),i=number(lineCurrent,"Line current",fields.lineCurrent),pf=number(powerFactor,"Power factor",fields.powerFactor),watts=Math.sqrt(3)*v*i*pf;return{primary:fixed(watts/1000),unit:"kW",label:"Three-phase real power",details:[`√3 × ${v} × ${i} × ${pf}.`,`${fixed(watts)} W.`]}}}
 };
 export function calculatorKeys(){return Object.keys(CALCULATORS)};
-export function calculate(key,values){const calculator=CALCULATORS[key];if(!calculator)throw new Error("Unknown calculator.");return{calculator,key,inputs:values,result:calculator.compute(values)};}
+export function calculate(key,values){if(!Object.hasOwn(CALCULATORS,key))throw new Error("Unknown calculator.");const calculator=CALCULATORS[key];const inputs=Object.fromEntries(calculator.inputs.map(field=>[field.key,number(Object.hasOwn(values??{},field.key)?values[field.key]:undefined,field.label,field)]));return{calculator,key,inputs,result:calculator.compute(inputs)};}
+
+// The offline report embeds only these trusted calculator implementations.
+export function browserCalculatorSource(){
+  return [
+    `const fields=${JSON.stringify(fields)};`,
+    `const number=${number.toString()},fixed=${fixed.toString()};`,
+    `const computeByKey={${Object.entries(CALCULATORS).map(([key,c])=>JSON.stringify(key)+":"+c.compute.toString()).join(",")}};`
+  ].join("\n");
+}

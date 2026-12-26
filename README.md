@@ -45,7 +45,7 @@ MIT.
 
 ## Live Render Demo
 
-A responsive, synthetic/demo report is available at [https://motor-toolbox.onrender.com](https://motor-toolbox.onrender.com). The hosted view is read-only and preserves the repository's documented local-first boundaries.
+A responsive, synthetic/demo report is available at [https://motor-toolbox.onrender.com](https://motor-toolbox.onrender.com). The hosted demo is generated exclusively from the bundled educational calculator examples. It never reads arbitrary local reports; calculations take place in the browser. The localhost report server serves only the named regular HTML file. The CLI and browser use the same underlying calculator formulas and reject blank or nonnumeric inputs. These changes do not certify the calculators for real machine design or operation.
 
 <!-- render-live-url:https://motor-toolbox.onrender.com -->
 
